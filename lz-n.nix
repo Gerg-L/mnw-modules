@@ -1,3 +1,4 @@
+mnwLib:
 {
   config,
   lib,
@@ -6,7 +7,6 @@
 }:
 let
   config' = config;
-  toLuaObject = import ./toLuaObject.nix lib;
   getName = x: lib.removePrefix "vimplugin-" (lib.getName x);
 in
 {
@@ -64,7 +64,7 @@ in
                       };
                       after = lib.mkOption {
                         type = lib.types.lines;
-                        default = "require('${config.name}').setup(${toLuaObject config.setupOpts})";
+                        default = "require('${config.name}').setup(${mnwLib.toLuaObject config.setupOpts})";
                       };
                       event = lib.mkOption {
                         type = lib.types.oneOf [
@@ -174,7 +174,7 @@ in
                     "after"
                   ] (name: lib.mkIf (cfg.${name} != "") (mkFunc cfg.${name})));
 
-                textOutput = "return " + toLuaObject config.objOutput;
+                textOutput = "return " + mnwLib.toLuaObject config.objOutput;
 
               };
             }
@@ -195,28 +195,17 @@ in
         LZN.load("mnw-lz-n")
       '';
 
+      decPlugin = {
+        lua.mnw-lz-n = lib.mapAttrs' (_: attrs: {
+          name = "${attrs.name}.lua";
+          value = attrs.textOutput;
+        }) enabledPlugins;
+
+      };
+
       plugins = {
         start = [
           pkgs.vimPlugins.lz-n
-          (pkgs.stdenvNoCC.mkDerivation {
-            name = "mnw-lz-n";
-            dontUnpack = true;
-            strictDeps = true;
-            dontFixup = true;
-            nativeBuildInputs = [ pkgs.stylua ];
-            buildCommand = ''
-              mkdir -p "$out/lua/mnw-lz-n"
-              ${lib.pipe enabledPlugins [
-                builtins.attrValues
-                (map (
-                  x: ''cat ${pkgs.writeText "${x.name}.lua" x.textOutput} > "$out/lua/mnw-lz-n/${x.name}.lua"''
-                ))
-                lib.concatLines
-              ]}
-              stylua --indent-type Spaces --indent-width 2 -g "*.lua" "$out/lua/mnw-lz-n" || true
-            '';
-
-          })
         ];
 
         opt = lib.mapAttrsToList (_: value: value.package) enabledPlugins;

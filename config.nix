@@ -1,3 +1,4 @@
+mnwLib:
 { pkgs, lib, ... }:
 {
   appName = "gerg";
@@ -62,4 +63,19 @@
       ];
     };
   };
+
+  newFormat = {
+    a = {
+      text = "this is a";
+    };
+    b = {
+      order = d: d.before [ "a" ];
+      text = "this is b";
+    };
+    c = {
+      order = d: d.between [ "a" ] [ "b" ];
+      text = "this is c";
+    };
+  };
+
 }

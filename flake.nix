@@ -23,14 +23,20 @@
       nixpkgs,
       mnw,
       systems,
-      ...
+      self,
     }@inputs:
     let
+      inherit (nixpkgs) lib;
       eachSystem = nixpkgs.lib.genAttrs (import systems);
     in
     {
       mnwModules = {
-        lz-n = ./lz-n.nix;
+        lz-n.imports = [
+          (lib.modules.importApply ./lz-n.nix self.lib)
+          ./declarative-plugin.nix
+        ];
+        declarative-plugin = ./declarative-plugin.nix;
+
       };
       packages = eachSystem (
         system:
@@ -40,12 +46,13 @@
         {
           default = mnw.lib.wrap { inherit pkgs inputs; } {
             imports = [
-              ./lz-n.nix
-              ./config.nix
-              ./declarative-plugin.nix
+              self.mnwModules.lz-n
+              (lib.modules.importApply ./newFormat.nix self.lib)
+              (lib.modules.importApply ./config.nix self.lib)
             ];
           };
         }
       );
+      lib = import ./lib lib;
     };
 }

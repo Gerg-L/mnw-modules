@@ -24,7 +24,6 @@
         in
         thisType;
     };
-
   };
   config = {
     plugins.start = lib.pipe config.decPlugin [
@@ -54,8 +53,16 @@
           }\""
       ))
       (builtins.filter (x: x != null))
+      (
+        x: x ++ [ "fd . \"$out\" -t f -e lua -X stylua --indent-type Spaces --indent-width 2 '{}' || true" ]
+      )
       lib.concatLines
-      (pkgs.runCommand "mnw-declarative-plugin" { })
+      (pkgs.runCommand "mnw-declarative-plugin" {
+        nativeBuildInputs = [
+          pkgs.fd
+          pkgs.stylua
+        ];
+      })
       lib.singleton
     ];
   };
