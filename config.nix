@@ -1,4 +1,3 @@
-mnwLib:
 { pkgs, lib, ... }:
 {
   appName = "gerg";
@@ -64,7 +63,7 @@ mnwLib:
     };
   };
 
-  newFormat = {
+  ordered = {
     a = {
       text = "this is a";
     };

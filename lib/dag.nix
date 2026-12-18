@@ -7,8 +7,7 @@
 #
 #  - the addition of the function `entryBefore` indicating a "wanted
 #    by" relationship.
-lib:
-rec {
+lib: rec {
   between = before: after: { inherit before after; };
   before = before: {
     inherit before;
@@ -238,6 +237,8 @@ rec {
             "${name}" = entryAfter after (builtins.head entries);
           }
           // go (i + 1) before [ name ] (builtins.tail entries);
+      #builtins.tail
+      #TODO: explode hm's balls
     in
     go 0;
 
@@ -272,7 +273,7 @@ rec {
     {
       name,
       dag,
-      mapResult,
+      mapResult ? lib.id,
     }:
     let
       # When the value is a string, default it to dag.entryAnywhere

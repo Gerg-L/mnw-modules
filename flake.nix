@@ -35,6 +35,10 @@
           (lib.modules.importApply ./lz-n.nix self.lib)
           ./declarative-plugin.nix
         ];
+        ordered.imports = [
+          (lib.modules.importApply ./ordered.nix self.lib)
+          ./declarative-plugin.nix
+        ];
         declarative-plugin = ./declarative-plugin.nix;
 
       };
@@ -47,8 +51,8 @@
           default = mnw.lib.wrap { inherit pkgs inputs; } {
             imports = [
               self.mnwModules.lz-n
-              (lib.modules.importApply ./newFormat.nix self.lib)
-              (lib.modules.importApply ./config.nix self.lib)
+              (lib.modules.importApply ./ordered.nix self.lib)
+              ./config.nix
             ];
           };
         }
