@@ -12,6 +12,10 @@ in
 {
   options = {
     lz-n = {
+      package = lib.mkPackageOption pkgs.vimPlugins "lz-n" {
+        pkgsText = "pkgs.vimPlugins";
+      };
+
       handlers = lib.mkOption {
         type = lib.types.listOf lib.types.str;
         default = [ ];
@@ -175,11 +179,11 @@ in
                   ] (name: lib.mkIf (cfg.${name} != "") (mkFunc cfg.${name})));
 
                 textOutput = "return " + mnwLib.toLuaObject config.objOutput;
-
               };
             }
           )
         );
+        default = { };
       };
     };
   };
@@ -188,28 +192,22 @@ in
     let
       enabledPlugins = lib.filterAttrs (_: value: value.enable) config.lz-n.specs;
     in
-    {
+    lib.mkIf (enabledPlugins != { }) ({
       initLua = ''
         LZN = require("lz.n")
         ${lib.concatLines (map (x: "LZN.register_handler(${x})") config.lz-n.handlers)}
         LZN.load("mnw-lz-n")
       '';
 
-      decPlugin = {
-        lua.mnw-lz-n = lib.mapAttrs' (_: attrs: {
-          name = "${attrs.name}.lua";
-          value = attrs.textOutput;
-        }) enabledPlugins;
-
-      };
+      decPlugin.lua.mnw-lz-n = lib.mapAttrs' (_: attrs: {
+        name = "${attrs.name}.lua";
+        value = attrs.textOutput;
+      }) enabledPlugins;
 
       plugins = {
-        start = [
-          pkgs.vimPlugins.lz-n
-        ];
-
+        start = [ config.lz-n.package ];
         opt = lib.mapAttrsToList (_: value: value.package) enabledPlugins;
       };
 
-    };
+    });
 }

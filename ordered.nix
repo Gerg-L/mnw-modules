@@ -50,10 +50,11 @@ in
           }
         )
       );
+      default = { };
     };
   };
 
-  config = {
+  config = lib.mkIf (config.ordered != { }) ({
     initLua = mnwLib.dag.resolveDag {
       name = "";
       dag = lib.mapAttrs' (_: v: {
@@ -69,5 +70,5 @@ in
       name = "${v.name}.lua";
       value = v.text;
     }) config.ordered;
-  };
+  });
 }

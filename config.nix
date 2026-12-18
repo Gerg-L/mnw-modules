@@ -65,15 +65,15 @@
 
   ordered = {
     a = {
-      text = "this is a";
+      text = "print('this is a')";
     };
     b = {
       order = d: d.before [ "a" ];
-      text = "this is b";
+      text = "print('this is b')";
     };
     c = {
       order = d: d.between [ "a" ] [ "b" ];
-      text = "this is c";
+      text = "print('this is c')";
     };
   };
 
